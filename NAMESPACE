@@ -2,5 +2,6 @@
 
 export(cartesian_to_spherical)
 export(great_circle_distance)
+export(polar)
 export(rigid_body_rotation)
 export(spherical_to_cartesian)
