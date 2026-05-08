@@ -1,0 +1,10 @@
+Package: HA
+Title: Rigid Body Rotation Hyperalignment
+Version: 0.1.0
+Authors@R: 
+    person("Shengtao", "Wang", , "swang315@jh.edu", role = "aut")
+Description: Basic supporting functions for rigid body rotation hyperalignment.
+License: `use_mit_license()`
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
