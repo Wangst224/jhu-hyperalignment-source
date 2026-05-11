@@ -3,6 +3,7 @@
 export(CV_MSE)
 export(cartesian_to_spherical)
 export(great_circle_distance)
+export(hamiltonian)
 export(polar)
 export(rigid_body_rotation)
 export(spherical_to_cartesian)
