@@ -1,35 +1,54 @@
 generate_stream = function(a) {
-    dH_dtheta = function(theta, phi) {
-        ct = cos(theta); c2t = cos(2*theta); st = sin(theta); s2t = sin(2*theta)
-        cp = cos(phi); c2p = cos(2*phi); sp = sin(phi); s2p = sin(2*phi)
-        
-        dY_dtheta = c(
-            ct * sp, -st, ct * cp,
-            s2t * s2p, c2t * sp, -3 * s2t, c2t * cp, s2t * c2p
-        )
-        
-        sum(a * dY_dtheta)
+    N = length(a)
+    L = sqrt(N + 1) - 1
+    if (L != round(L)) {
+        stop("Dimension not match: length(a) should be (L+1)^2 - 1 for some positive integer L.")
     }
     
-    dH_dphi = function(theta, phi) {
-        ct = cos(theta); c2t = cos(2*theta); st = sin(theta); s2t = sin(2*theta)
-        cp = cos(phi); c2p = cos(2*phi); sp = sin(phi); s2p = sin(2*phi)
+    norm_const = vector("list", L)
+    idx = vector("list", L)
+    a_l = vector("list", L)
+    a_rem = a
+    
+    for (l in 1:L) {
+        norm_const[[l]] = sqrt((2*l + 1)/(4*pi)) * c(1, sapply(1:l, function(m) sqrt(1/prod((l-m+1):(l+m))))) * c(1, sqrt(2)*(-1)^(1:l))
+        idx[[l]] = c((l+1):1, 2:(l+1))
         
-        dY_dphi = c(
-            st * cp, 0, -st * sp,
-            2 * st^2 * c2p, 1/2 * s2t * cp, 0, -1/2 * s2t * sp, -2 * st^2 *s2p
-        )
-        
-        sum(a * dY_dphi)
+        n = 2*l + 1
+        a_l[[l]] = a_rem[1:n]
+        a_rem = a_rem[-(1:n)]
     }
     
-    function(t, state, parms) {
-        theta = state[1]
-        phi   = state[2]
-        c(
-            theta = dH_dphi(theta, phi) / max(sin(theta), 1e-10),
-            phi   = -dH_dtheta(theta, phi) / max(sin(theta), 1e-10)
-        ) |> list()
+    function(t, state, parm) {
+        theta = state[1]; phi = state[2]
+        ct = cos(theta); st = max(sin(theta), 1e-6)
+        
+        # P_l^m = P[l+1, m+1]
+        P = matrix(NA, nrow = L + 1, ncol = L + 1)
+        P[1,1] = 1
+        
+        # Recurrence relation for associated Legendre polynomials
+        if (L >= 1) {for (l in 1:L) {P[l+1, l+1] = -(2*l - 1) * st * P[l,l]}}
+        for (l in 0:(L-1)) P[l+2, l+1] = (2*l + 1) * ct * P[l+1, l+1]
+        for (m in 0:(L-2)) {
+            for (l in (m+2):L) {
+                P[l+1, m+1] = ((2*l - 1) * ct * P[l, m+1] - (l + m - 1) * P[l-1, m+1]) / (l - m)
+            }
+        }
+        
+        dH_dtheta = 0; dH_dphi = 0
+        for (l in 1:L) {
+            P_l = P[l+1, 1:(l+1)]
+            dP_dtheta = (0:l) * ct/st * P_l + c(P_l[-1], 0)
+            
+            dY_dtheta = (norm_const[[l]] * dP_dtheta)[idx[[l]]] * c(sin((l:1)*phi), 1, cos((1:l)*phi))
+            dY_dphi = (norm_const[[l]] * P_l)[idx[[l]]] * c((l:1)*cos((l:1)*phi), 0, -(1:l)*sin((1:l)*phi))
+            
+            dH_dtheta = dH_dtheta + sum(a_l[[l]] * dY_dtheta)
+            dH_dphi = dH_dphi + sum(a_l[[l]] * dY_dphi)
+        }
+        
+        c(dtheta_dt = dH_dphi/st, dphi_dt = -dH_dtheta/st) |> list()
     }
 }
 
