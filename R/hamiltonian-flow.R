@@ -28,11 +28,14 @@ generate_stream = function(a) {
         P[1,1] = 1
         
         # Recurrence relation for associated Legendre polynomials
-        if (L >= 1) {for (l in 1:L) {P[l+1, l+1] = -(2*l - 1) * st * P[l,l]}}
+        for (l in 1:L) {P[l+1, l+1] = -(2*l - 1) * st * P[l,l]}
         for (l in 0:(L-1)) P[l+2, l+1] = (2*l + 1) * ct * P[l+1, l+1]
-        for (m in 0:(L-2)) {
-            for (l in (m+2):L) {
-                P[l+1, m+1] = ((2*l - 1) * ct * P[l, m+1] - (l + m - 1) * P[l-1, m+1]) / (l - m)
+        
+        if (L >= 2) {
+            for (m in 0:(L-2)) {
+                for (l in (m+2):L) {
+                    P[l+1, m+1] = ((2*l - 1) * ct * P[l, m+1] - (l + m - 1) * P[l-1, m+1]) / (l - m)
+                }
             }
         }
         
