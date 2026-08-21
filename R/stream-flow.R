@@ -81,7 +81,7 @@ flow = function(spherical_coord, a, alpha = 1, inverse = FALSE) {
             func = stream,
             parms = NULL,
             method = "lsoda",
-            atol = 1e-12, rtol = 1e-12
+            atol = 1e-6, rtol = 1e-6
         )
         
         c(out[2, 2], out[2, 3])
