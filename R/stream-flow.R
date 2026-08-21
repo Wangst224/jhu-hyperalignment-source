@@ -55,19 +55,19 @@ generate_stream = function(a) {
     }
 }
 
-#' Area-preserving diffeomorphism
+#' Stream function based area-preserving diffeomorphism
 #' 
-#' Perform an area-preserving diffeomorphism on spherical coordinates by integrating the Hamiltonian flow. Flow defined using spherical harmonics up to degree 2 (L = 2).
+#' Perform an area-preserving diffeomorphism on spherical coordinates by flowing along streamlines defined using spherical harmonics (truncated).
 #' 
 #' @param spherical_coord A matrix with two columns: theta and phi, or a numeric vector of length 2 representing a single point.
-#' @param a A numeric vector of length 8 representing the coefficients of the Hamiltonian (L = 2).
+#' @param a A numeric vector of length (L+1)^2 - 1 representing the coefficients of spherical harmonics.
 #' @param alpha A numeric value representing the integration time (or strength of the transformation). Default is 1 for identifiability.
-#' @param inverse A logical value indicating whether to perform the inverse transformation. Default is FALSE.
+#' @param inverse A logical value indicating whether to perform the inverse flow. Default is FALSE.
 #' 
 #' @return A matrix with two columns: transformed theta and transformed phi.
 #' 
 #' @export
-hamiltonian = function(spherical_coord, a, alpha = 1, inverse = FALSE) {
+flow = function(spherical_coord, a, alpha = 1, inverse = FALSE) {
     stream = generate_stream(a)
     
     if (is.vector(spherical_coord)) {
