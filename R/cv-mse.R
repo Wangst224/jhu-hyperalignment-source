@@ -1,6 +1,6 @@
 #' Cross-Validation Mean Squared Error Calculation for Rigid Body Rotation Hyperalignment
 #'
-#' Computes the cross-validation mean squared error (MSE) for a given rotation. The optimization happens over the rotation parameters to minimize the MSE. The rest of the parameters should be fixed.
+#' Computes the cross-validated mean squared error (MSE) for a given rotation. The optimization happens over the rotation parameters to minimize the MSE. The rest of the parameters should be fixed.
 #'
 #' @param rotation A numeric vector of length 3 representing the rotation (theta, phi, alpha).
 #' @param X Data matrix: Stacking of frames (t x V).
@@ -10,10 +10,10 @@
 #' @param gamma Regularization parameter.
 #' @param delta Scaling parameter for similarity computation.
 #'
-#' @return The cross-validation mean squared error.
+#' @return The cross-validated mean squared error.
 #'
 #' @export
-CV_MSE = function(rotation, X, M, splits, spherical_coord, gamma, delta) {
+CV_MSE_rotation = function(rotation, X, M, splits, spherical_coord, gamma, delta) {
     K = length(splits)
     mse = numeric(K)
 
@@ -39,11 +39,11 @@ CV_MSE = function(rotation, X, M, splits, spherical_coord, gamma, delta) {
     return(mean(mse))
 }
 
-#' Cross-Validation Mean Squared Error Calculation for Hyperalignment through Hamiltonian flow
+#' Cross-Validation Mean Squared Error Calculation for Hyperalignment through stream function flow
 #'
-#' Computes the cross-validation mean squared error (MSE) for a given Hamiltonian flow. The optimization happens over the coefficients to minimize the MSE. The rest of the parameters should be fixed.
+#' Computes the cross-validated mean squared error (MSE) for a given stream function flow. The optimization happens over the coefficients to minimize the MSE. The rest of the parameters should be fixed.
 #'
-#' @param a A numeric vector of length 8 representing the coefficients of the Hamiltonian (L = 2).
+#' @param a A numeric vector of length (L+1)^2 - 1 representing the coefficients of spherical harmonics.
 #' @param X Data matrix: Stacking of frames (t x V).
 #' @param M Target matrix with the same dimensions as X.
 #' @param splits A list of indices for cross-validation splits. The elements should be numeric vectors and form a partition of the row indices of X and M.
@@ -51,15 +51,15 @@ CV_MSE = function(rotation, X, M, splits, spherical_coord, gamma, delta) {
 #' @param gamma Regularization parameter.
 #' @param delta Scaling parameter for similarity computation.
 #'
-#' @return The cross-validation mean squared error.
+#' @return The cross-validated mean squared error.
 #'
 #' @export
-CV_MSE_hamiltonian = function(a, X, M, splits, spherical_coord, gamma, delta) {
+CV_MSE_flow = function(a, X, M, splits, spherical_coord, gamma, delta) {
     K = length(splits)
     mse = numeric(K)
     
     distance_matrix = great_circle_distance(
-        hamiltonian(spherical_coord, a, alpha = 1),
+        flow(spherical_coord, a, alpha = 1),
         spherical_coord
     )
     similarity_matrix = exp(-delta * distance_matrix)
