@@ -21,6 +21,7 @@ check_inputs = function(X, M, splits, spherical_coord, gamma, delta) {
         stop(sprintf("spherical_coord must have one row per column of X (%d rows, X has %d columns).",
                      nrow(spherical_coord), ncol(X)))
     }
+    if (any(!is.finite(spherical_coord))) stop("spherical_coord contains NA, NaN or infinite values.")
 
     # Splits
     n = nrow(X)

@@ -40,6 +40,10 @@ test_that("bad coordinates are rejected", {
     d = valid_inputs()
     expect_error(build_with(coords = d$coords[-1, ]), "one row per column of X")
     expect_error(build_with(coords = cbind(d$coords, 0)), "two columns")
+    coords_na = d$coords; coords_na[2, 1] = NA
+    expect_error(build_with(coords = coords_na), "spherical_coord contains NA")
+    coords_inf = d$coords; coords_inf[3, 2] = Inf
+    expect_error(build_with(coords = coords_inf), "spherical_coord contains NA")
 })
 
 test_that("bad splits are rejected", {
