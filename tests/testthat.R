@@ -7,6 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(HA)
+library(SMOPRO)
 
-test_check("HA")
+test_check("SMOPRO")
