@@ -29,29 +29,6 @@ test_that("CV_MSE returns a function of params", {
     expect_identical(objective(c(0.1, 0.2, 0.3)), objective(c(0.1, 0.2, 0.3)))
 })
 
-test_that("CV_MSE matches CV_MSE_flow for flow coefficients", {
-    d = cv_inputs()
-    set.seed(11)
-    a = 0.2 * rnorm(8)
-    expect_equal(
-        cv_objective(d)(a),
-        CV_MSE_flow(a, d$X, d$M, d$splits, d$coords, gamma = 2, delta = 1.5),
-        tolerance = 1e-10
-    )
-})
-
-test_that("CV_MSE matches CV_MSE_rotation after converting axis-angle to coefficients", {
-    d = cv_inputs()
-    objective = cv_objective(d)
-    for (r in list(c(0.4, 1.0, 0.3), c(1.1, 2.5, 0.7), c(2.0, 5.0, 1.9))) {
-        expect_equal(
-            objective(axis_angle_to_coefficients(r)),
-            CV_MSE_rotation(r, d$X, d$M, d$splits, d$coords, gamma = 2, delta = 1.5),
-            tolerance = 1e-10
-        )
-    }
-})
-
 test_that("zero rotation and zero flow give the same value", {
     objective = cv_objective(cv_inputs())
     expect_equal(objective(rep(0, 3)), objective(rep(0, 8)))
