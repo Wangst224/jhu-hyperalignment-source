@@ -1,6 +1,8 @@
-#' Haversine great-circle distance matrix on a unit sphere
+#' Great-circle distance matrix on a unit sphere
 #'
-#' Calculate the great-circle distance between two sets of points on a unit sphere using the Haversine formula (for numerical stability).
+#' Calculate the great-circle distance between two sets of points on a unit
+#' sphere. The distance is accurate for all pairs, from coincident to opposite
+#' points.
 #'
 #' @param p1,p2 Matrices or vectors of spherical coordinates (theta, phi).
 #'
@@ -16,25 +18,15 @@ great_circle_distance = function(p1, p2) {
         stop("Both p1 and p2 must be matrices with two columns.")
     }
 
-    # Extract coordinates
-    theta_1 = p1[, 1]; phi_1 = p1[, 2]
-    theta_2 = p2[, 1]; phi_2 = p2[, 2]
+    angle_matrix(spherical_to_cartesian(p1), spherical_to_cartesian(p2))
+}
 
-    # First term
-    d_theta = -outer(theta_1, theta_2, "-")
-    term_1 = sin(d_theta/2)^2
-
-    # Second term: part 1
-    # Note that sin is used here instead of cos because theta is the polar angle from north pole, not the latitude.
-    term_2_pt_1 = outer(sin(theta_1), sin(theta_2))
-
-    # Second term: part 2
-    d_phi = -outer(phi_1, phi_2, "-")
-    term_2_pt_2 = sin(d_phi/2)^2
-
-    term_2 = term_2_pt_1 * term_2_pt_2
-    a = term_1 + term_2
-    a[a < 0] = 0; a[a > 1] = 1
-
-    return(2*asin(sqrt(a)))
+# Angles between the rows of X and the rows of Y (both with 3 columns).
+angle_matrix = function(X, Y) {
+    dots = X %*% t(Y)
+    # Components of the cross products, computed directly so small angles stay accurate
+    c1 = outer(X[, 2], Y[, 3]) - outer(X[, 3], Y[, 2])
+    c2 = outer(X[, 3], Y[, 1]) - outer(X[, 1], Y[, 3])
+    c3 = outer(X[, 1], Y[, 2]) - outer(X[, 2], Y[, 1])
+    unname(atan2(sqrt(c1^2 + c2^2 + c3^2), dots))
 }

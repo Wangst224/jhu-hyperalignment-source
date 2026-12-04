@@ -2,7 +2,7 @@
 % Please edit documentation in R/distance.R
 \name{great_circle_distance}
 \alias{great_circle_distance}
-\title{Haversine great-circle distance matrix on a unit sphere}
+\title{Great-circle distance matrix on a unit sphere}
 \usage{
 great_circle_distance(p1, p2)
 }
@@ -13,5 +13,7 @@ great_circle_distance(p1, p2)
 A matrix of pair-wise great circle distances.
 }
 \description{
-Calculate the great-circle distance between two sets of points on a unit sphere using the Haversine formula (for numerical stability).
+Calculate the great-circle distance between two sets of points on a unit
+sphere. The distance is accurate for all pairs, from coincident to opposite
+points.
 }

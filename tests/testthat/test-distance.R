@@ -32,6 +32,18 @@ test_that("distance agrees with the angle between unit vectors", {
     expect_equal(great_circle_distance(p1, p2), unname(expected), tolerance = 1e-7)
 })
 
+test_that("very small and nearly opposite distances are accurate", {
+    x = drop(spherical_to_cartesian(c(1.1, 0.4)))
+    tangent = c(0, 0, 1) - x[3] * x
+    tangent = tangent / sqrt(sum(tangent^2))
+    for (t in c(1e-12, 1e-8, 1, pi - 1e-8, pi - 1e-12)) {
+        y = cos(t) * x + sin(t) * tangent   # exactly t radians from x
+        d = great_circle_distance(cartesian_to_spherical(x), cartesian_to_spherical(y))
+        expect_lt(abs(c(d) - t), 1e-15)   # absolute error
+        expect_lt(abs(c(angle_matrix(rbind(x), rbind(y))) - t), 1e-15)
+    }
+})
+
 test_that("inputs without two columns are rejected", {
     expect_error(great_circle_distance(matrix(1, 2, 3), matrix(1, 2, 2)), "two columns")
 })
