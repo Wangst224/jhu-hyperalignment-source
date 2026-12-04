@@ -1,11 +1,11 @@
 # Stream-function flow in Cartesian coordinates, integrated with fixed-step RK4.
-# Same flow as flow(), but all points are moved at once and nothing is special
-# at the poles.
+# All points are moved at once and nothing is special at the poles.
 
 # Split the coefficient vector into per-degree cos and sin coefficients, with
 # the normalisation of the spherical harmonics folded in. C[l, m + 1] multiplies
-# the cos(m phi) term of degree l and S[l, m + 1] the sin(m phi) term, using the
-# same coefficient layout as flow().
+# the cos(m phi) term of degree l and S[l, m + 1] the sin(m phi) term. Within
+# each degree, `a` holds the sin terms for m = l..1, then m = 0, then the cos
+# terms for m = 1..l.
 stream_coefficients = function(a) {
     L = sqrt(length(a) + 1) - 1
     C = matrix(0, L, L + 1)

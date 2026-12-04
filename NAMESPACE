@@ -2,10 +2,8 @@
 
 export(CV_MSE)
 export(cartesian_to_spherical)
-export(flow)
 export(great_circle_distance)
 export(make_splits)
 export(polar)
-export(rigid_body_rotation)
 export(spherical_to_cartesian)
 export(warp)
