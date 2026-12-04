@@ -1,44 +1,40 @@
-# Compare points on the sphere in Cartesian form, so that phi wrap-around and
-# the undefined phi at the poles do not cause false failures.
-expect_same_points = function(p, q, tolerance = 1e-8) {
-    expect_equal(
-        unname(spherical_to_cartesian(p)),
-        unname(spherical_to_cartesian(q)),
-        tolerance = tolerance
-    )
-}
+warp_fixture = function() readRDS(test_path("fixtures", "warp.rds"))
 
-test_that("length-3 params (exact rotation) agree with the numerical L = 1 flow", {
-    set.seed(1)
-    p = random_sphere_points(40)
-    for (i in 1:5) {
-        a = rnorm(3)
-        expect_same_points(warp(p, a), flow(p, a), tolerance = 1e-5)
+# Largest distance between corresponding rows of two point sets
+max_gap = function(P, Q) max(sqrt(rowSums((unname(P) - unname(Q))^2)))
+
+test_that("length-3 params match the original rigid_body_rotation()", {
+    fx = warp_fixture()
+    for (case in fx$rotation_cases) {
+        expect_lt(max_gap(warp(fx$points$cartesian, case$a), case$warped), 1e-12)
     }
 })
 
-test_that("longer params agree with the numerical flow(), also near the poles", {
-    set.seed(5)
-    near_poles = cbind(theta = c(1e-3, 0.05, pi - 1e-3, pi - 0.05), phi = c(0.3, 2, 4, 5.5))
-    p = rbind(random_sphere_points(30), near_poles)
-    for (a in list(0.5 * rnorm(8), 0.3 * rnorm(15))) {
-        expect_same_points(warp(p, a), flow(p, a), tolerance = 1e-5)
+test_that("warp() matches the original numerical flow(), also near the poles", {
+    # The original lsoda flow is accurate to about 1e-5; the new results are
+    # more accurate than that, so the gap is the old solver's error.
+    fx = warp_fixture()
+    for (case in fx$flow_cases) {
+        expect_lt(max_gap(warp(fx$points$cartesian, case$a), case$warped), 1e-4)
     }
 })
 
 test_that("invalid n_steps is rejected for flows but ignored for rotations", {
-    p = random_sphere_points(5)
-    expect_error(warp(p, rep(0.1, 8), n_steps = 0), "n_steps must be")
-    expect_error(warp(p, rep(0.1, 8), n_steps = 2.5), "n_steps must be")
-    expect_silent(warp(p, rep(0.1, 3), n_steps = 0))
+    set.seed(1)
+    X = random_unit_vectors(5)
+    expect_error(warp(X, rep(0.1, 8), n_steps = 0), "n_steps must be")
+    expect_error(warp(X, rep(0.1, 8), n_steps = 2.5), "n_steps must be")
+    expect_silent(warp(X, rep(0.1, 3), n_steps = 0))
 })
 
 test_that("a = (0, c, 0) is a rotation about z by c * sqrt(3 / (4 pi))", {
     set.seed(2)
-    p = random_sphere_points(30)
-    c0 = 1.7
-    expected = cbind(p[, 1], p[, 2] + c0 * sqrt(3/(4*pi)))
-    expect_same_points(warp(p, c(0, c0, 0)), expected)
+    X = random_unit_vectors(30)
+    angle = 1.7 * sqrt(3/(4*pi))
+    expected = cbind(X[, 1] * cos(angle) - X[, 2] * sin(angle),
+                     X[, 1] * sin(angle) + X[, 2] * cos(angle),
+                     X[, 3])
+    expect_lt(max_gap(warp(X, c(0, 1.7, 0)), expected), 1e-14)
 })
 
 test_that("each coefficient rotates about the expected axis", {
@@ -65,26 +61,35 @@ test_that("rotation_matrix() is a proper rotation, continuous at zero", {
     expect_equal(rotation_matrix(a), diag(3) + K, tolerance = 1e-13)
 })
 
-test_that("length-3 params match rigid_body_rotation() with the same axis and angle", {
-    set.seed(6)
-    p = random_sphere_points(50)
-    # (theta, phi, alpha) axis-angle, including axes at and near the poles
-    rotations = list(c(1.0, 2.0, 0.7), c(0, 0, 1.3), c(1e-6, 0.5, 2.0), c(pi - 1e-6, 4.0, 0.4), c(2.5, 5.5, 3.0))
-    for (r in rotations) {
-        a = c(sin(r[1])*sin(r[2]), cos(r[1]), sin(r[1])*cos(r[2])) * r[3] / sqrt(3/(4*pi))
-        expect_same_points(warp(p, a), rigid_body_rotation(p, r), tolerance = 1e-12)
-    }
-})
-
 test_that("zero coefficients give the identity", {
     set.seed(3)
-    p = random_sphere_points(20)
-    expect_same_points(warp(p, rep(0, 3)), p)
-    expect_same_points(warp(p, rep(0, 8)), p)
+    X = random_unit_vectors(20)
+    expect_lt(max_gap(warp(X, rep(0, 3)), X), 1e-15)
+    expect_lt(max_gap(warp(X, rep(0, 8)), X), 1e-15)
 })
 
-test_that("invalid parameter lengths are rejected", {
-    for (n in c(0, 1, 2, 4, 5, 9)) {
-        expect_error(warp(c(1, 1), rep(0, n)), "length\\(params\\)")
+test_that("points of any radius give the same unit-sphere result", {
+    set.seed(5)
+    X = random_unit_vectors(20)
+    for (a in list(rnorm(3), 0.3 * rnorm(8))) {
+        expect_equal(warp(100 * X, a), warp(X, a))
     }
+    expect_equal(dim(warp(c(0, 0, 2), rnorm(3))), c(1L, 3L))
+})
+
+test_that("the output has columns x, y, z for rotations and flows", {
+    set.seed(6)
+    X = random_unit_vectors(4)
+    expect_equal(colnames(warp(X, rnorm(3))), c("x", "y", "z"))
+    expect_equal(colnames(warp(X, 0.2 * rnorm(8))), c("x", "y", "z"))
+})
+
+test_that("invalid coords and parameter lengths are rejected", {
+    X = rbind(c(1, 0, 0), c(0, 1, 0))
+    for (n in c(0, 1, 2, 4, 5, 9)) {
+        expect_error(warp(X, rep(0, n)), "length\\(params\\)")
+    }
+    expect_error(warp(X[, 1:2], rep(0, 3)), "three columns")
+    expect_error(warp(rbind(X, 0), rep(0, 3)), "origin")
+    expect_error(warp(rbind(X, NA), rep(0, 3)), "contains NA")
 })

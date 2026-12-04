@@ -4,7 +4,7 @@
 \alias{CV_MSE}
 \title{Cross-validated mean squared error objective for a warp-regularized Procrustes alignment}
 \usage{
-CV_MSE(X, M, splits, spherical_coord, gamma, delta, n_steps = 100)
+CV_MSE(X, M, splits, coords, gamma, delta, n_steps = 100)
 }
 \arguments{
 \item{X}{Data matrix: Stacking of frames (t x V).}
@@ -13,7 +13,10 @@ CV_MSE(X, M, splits, spherical_coord, gamma, delta, n_steps = 100)
 
 \item{splits}{A list of indices for cross-validation splits. The elements should be numeric vectors and form a partition of the row indices of X and M. See \code{\link[=make_splits]{make_splits()}}.}
 
-\item{spherical_coord}{A matrix with two columns: theta and phi, one row per column of X.}
+\item{coords}{A matrix with three columns (x, y, z), one row per column of X:
+the locations as points on a sphere centred at the origin. All points must
+come from the same sphere; its radius does not matter, as each row is
+scaled to unit length.}
 
 \item{gamma}{Regularization parameter.}
 
@@ -28,7 +31,7 @@ A function of \code{params} (stream-function coefficients passed to
 }
 \description{
 Builds the objective function to minimize over the warp parameters. The
-returned function takes \code{params}, warps the coordinates with \code{\link[=warp]{warp()}},
+returned function takes \code{params}, warps the locations with \code{\link[=warp]{warp()}},
 builds the similarity matrix \eqn{S_{ij} = \exp(-\delta \, d(T(v_i), v_j))}
 from great-circle distances, and for each fold fits
 \eqn{R = \mathrm{polar}(X_{train}^\top M_{train} + \gamma S)} on the training
@@ -42,7 +45,7 @@ repeated evaluations (for example by \code{\link[stats:optim]{stats::optim()}}) 
 }
 \examples{
 \dontrun{
-objective = CV_MSE(X, M, make_splits(nrow(X)), spherical_coord, gamma = 1, delta = 1)
+objective = CV_MSE(X, M, make_splits(nrow(X)), coords, gamma = 1, delta = 1)
 objective(c(0.1, 0.2, 0.3))
 optim(rep(0, 3), objective)
 }

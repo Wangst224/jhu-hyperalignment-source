@@ -2,33 +2,35 @@
 % Please edit documentation in R/warp.R
 \name{warp}
 \alias{warp}
-\title{Warp spherical coordinates by a stream-function flow}
+\title{Warp points on a sphere by a stream-function flow}
 \usage{
-warp(spherical_coord, params, n_steps = 100)
+warp(coords, params, n_steps = 100)
 }
 \arguments{
-\item{spherical_coord}{A matrix with two columns: theta and phi, or a numeric vector of length 2 representing a single point.}
+\item{coords}{A matrix with three columns (x, y, z), one row per point, or a
+vector of length 3 for a single point. The points must come from the same
+sphere centred at the origin; its radius does not matter, as each row is
+scaled to unit length.}
 
 \item{params}{A numeric vector of stream-function coefficients of length \eqn{(L+1)^2 - 1} for some positive integer \eqn{L}.}
 
 \item{n_steps}{Number of RK4 steps for \eqn{L \ge 2}. Ignored for length-3 \code{params}.}
 }
 \value{
-A matrix with two columns: transformed theta and transformed phi.
+A matrix with three columns (x, y, z): the warped points on the unit sphere.
 }
 \description{
 Transforms points on the sphere by flowing along the stream function with
-coefficients \code{params} for integration time 1 (see \code{\link[=flow]{flow()}}). The degree
-\eqn{L} is determined by \code{length(params)}, which must be \eqn{(L+1)^2 - 1}:
+coefficients \code{params} for integration time 1. The degree \eqn{L} is
+determined by \code{length(params)}, which must be \eqn{(L+1)^2 - 1}:
 }
 \details{
 \itemize{
-\item Length 3 (\eqn{L = 1}): the flow is a rigid rotation. It is computed
-exactly as a rotation matrix (Rodrigues' formula) instead of by numerical
-integration, so it is faster and agrees with \code{flow(spherical_coord, params)}.
-\item Length 8, 15, 24, ... (\eqn{L \ge 2}): all points are moved together in
-Cartesian coordinates with \code{n_steps} fixed Runge-Kutta (RK4) steps. With
-\code{n_steps} fixed, the result changes smoothly with \code{params}. Larger
-coefficients or a higher \eqn{L} need more steps for the same accuracy.
+\item Length 3 (\eqn{L = 1}): the flow is a rigid rotation, computed exactly as
+a rotation matrix.
+\item Length 8, 15, 24, ... (\eqn{L \ge 2}): all points are moved together with
+\code{n_steps} fixed Runge-Kutta (RK4) steps. With \code{n_steps} fixed, the result
+changes smoothly with \code{params}. Larger coefficients or a higher \eqn{L}
+need more steps for the same accuracy.
 }
 }

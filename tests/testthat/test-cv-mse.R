@@ -11,7 +11,7 @@ cv_inputs = function() {
         X = matrix(rnorm(n_frames * V), n_frames),
         M = matrix(rnorm(n_frames * V), n_frames),
         splits = split(1:n_frames, rep(1:4, each = 5)),
-        coords = random_sphere_points(V, theta_margin = 0.3)
+        coords = random_unit_vectors(V)
     )
 }
 
@@ -54,6 +54,7 @@ test_that("the objective returns a single non-negative number", {
 test_that("CV_MSE reproduces the saved values from the original code", {
     fx = readRDS(test_path("fixtures", "cv-mse.rds"))
     i = fx$inputs
+    i$coords = spherical_to_cartesian(i$coords)   # the fixture stores (theta, phi)
     for (case in fx$rotation_cases) {
         objective = CV_MSE(i$X, i$M, i$splits, i$coords, case$gamma, case$delta)
         expect_equal(objective(axis_angle_to_coefficients(case$rotation)), case$value, tolerance = 1e-10)

@@ -1,6 +1,6 @@
 # Validate the inputs fixed when building the CV_MSE() objective.
 # Stops with a message naming the problem; returns invisible(TRUE) otherwise.
-check_inputs = function(X, M, splits, spherical_coord, gamma, delta, n_steps) {
+check_inputs = function(X, M, splits, coords, gamma, delta, n_steps) {
     is_scalar = function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 
     # Data matrices
@@ -14,14 +14,12 @@ check_inputs = function(X, M, splits, spherical_coord, gamma, delta, n_steps) {
     if (any(!is.finite(M))) stop("M contains NA, NaN or infinite values.")
 
     # Coordinates
-    if (!is.matrix(spherical_coord) || !is.numeric(spherical_coord) || ncol(spherical_coord) != 2) {
-        stop("spherical_coord must be a numeric matrix with two columns (theta, phi).")
+    if (!is.matrix(coords)) stop("coords must be a numeric matrix with three columns (x, y, z).")
+    unit_coords(coords)   # stops if coords has the wrong shape, missing values or a zero row
+    if (nrow(coords) != ncol(X)) {
+        stop(sprintf("coords must have one row per column of X (%d rows, X has %d columns).",
+                     nrow(coords), ncol(X)))
     }
-    if (nrow(spherical_coord) != ncol(X)) {
-        stop(sprintf("spherical_coord must have one row per column of X (%d rows, X has %d columns).",
-                     nrow(spherical_coord), ncol(X)))
-    }
-    if (any(!is.finite(spherical_coord))) stop("spherical_coord contains NA, NaN or infinite values.")
 
     # Splits
     n = nrow(X)
@@ -29,7 +27,7 @@ check_inputs = function(X, M, splits, spherical_coord, gamma, delta, n_steps) {
         stop("splits must be a list of at least 2 folds.")
     }
     for (s in splits) {
-        if (!is.numeric(s) || length(s) == 0 || any(s != round(s))) {
+        if (!is.numeric(s) || length(s) == 0 || anyNA(s) || any(s != round(s))) {
             stop("Each fold in splits must be a non-empty vector of whole numbers.")
         }
     }

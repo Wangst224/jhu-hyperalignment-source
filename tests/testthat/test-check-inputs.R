@@ -5,7 +5,7 @@ valid_inputs = function() {
         X = matrix(rnorm(n * V), n),
         M = matrix(rnorm(n * V), n),
         splits = make_splits(n, 4),
-        coords = random_sphere_points(V, theta_margin = 0.3),
+        coords = random_unit_vectors(V),
         gamma = 1, delta = 1, n_steps = 100
     )
 }
@@ -39,11 +39,20 @@ test_that("bad data matrices are rejected", {
 test_that("bad coordinates are rejected", {
     d = valid_inputs()
     expect_error(build_with(coords = d$coords[-1, ]), "one row per column of X")
-    expect_error(build_with(coords = cbind(d$coords, 0)), "two columns")
+    expect_error(build_with(coords = cbind(d$coords, 0)), "three columns")
+    expect_error(build_with(coords = d$coords[, 1:2]), "three columns")
+    expect_error(build_with(coords = as.data.frame(d$coords)), "three columns")
     coords_na = d$coords; coords_na[2, 1] = NA
-    expect_error(build_with(coords = coords_na), "spherical_coord contains NA")
+    expect_error(build_with(coords = coords_na), "coords contains NA")
     coords_inf = d$coords; coords_inf[3, 2] = Inf
-    expect_error(build_with(coords = coords_inf), "spherical_coord contains NA")
+    expect_error(build_with(coords = coords_inf), "coords contains NA")
+    coords_zero = d$coords; coords_zero[4, ] = 0
+    expect_error(build_with(coords = coords_zero), "origin")
+})
+
+test_that("coordinates of any radius are accepted", {
+    d = valid_inputs()
+    expect_type(build_with(coords = 100 * d$coords), "closure")
 })
 
 test_that("bad splits are rejected", {
@@ -53,6 +62,7 @@ test_that("bad splits are rejected", {
     expect_error(build_with(splits = list(1:12)), "at least 2 folds")
     expect_error(build_with(splits = list(1:6, c(7:11, 12.5))), "whole numbers")
     expect_error(build_with(splits = list(1:12, integer(0))), "non-empty")
+    expect_error(build_with(splits = list(1:6, c(7:11, NA))), "whole numbers")
 })
 
 test_that("bad gamma or delta is rejected", {

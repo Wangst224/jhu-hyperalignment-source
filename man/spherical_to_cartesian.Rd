@@ -4,12 +4,10 @@
 \alias{spherical_to_cartesian}
 \title{Coordinate conversion: Spherical to Cartesian}
 \usage{
-spherical_to_cartesian(spherical_coord, r = 1)
+spherical_to_cartesian(spherical_coord)
 }
 \arguments{
 \item{spherical_coord}{A matrix with 2 columns or a vector of length 2: theta (polar angle) and phi (azimuthal angle).}
-
-\item{r}{A single numeric value for radius (default is 1).}
 }
 \value{
 A matrix with three columns: x, y, z.

@@ -1,24 +1,24 @@
-#' Great-circle distance matrix on a unit sphere
+#' Great-circle distance matrix on a sphere
 #'
-#' Calculate the great-circle distance between two sets of points on a unit
-#' sphere. The distance is accurate for all pairs, from coincident to opposite
-#' points.
+#' Calculate the great-circle distance (the angle in radians) between two sets
+#' of points on a sphere centred at the origin. The distance is accurate for
+#' all pairs, from coincident to opposite points.
 #'
-#' @param p1,p2 Matrices or vectors of spherical coordinates (theta, phi).
+#' @param x1,x2 Matrices with three columns (x, y, z), or vectors of length 3
+#'   for a single point. The points can have any nonzero radius.
 #'
 #' @return A matrix of pair-wise great circle distances.
 #'
 #' @export
-great_circle_distance = function(p1, p2) {
-    # Check dimensions and convert vectors to matrices if necessary
-    if (is.vector(p1)) p1 = matrix(p1, nrow = 1)
-    if (is.vector(p2)) p2 = matrix(p2, nrow = 1)
+great_circle_distance = function(x1, x2) {
+    if (is.vector(x1)) x1 = matrix(x1, nrow = 1)
+    if (is.vector(x2)) x2 = matrix(x2, nrow = 1)
 
-    if (ncol(p1) != 2 || ncol(p2) != 2) {
-        stop("Both p1 and p2 must be matrices with two columns.")
+    if (ncol(x1) != 3 || ncol(x2) != 3) {
+        stop("Both x1 and x2 must be matrices with three columns (x, y, z).")
     }
 
-    angle_matrix(spherical_to_cartesian(p1), spherical_to_cartesian(p2))
+    angle_matrix(x1, x2)
 }
 
 # Angles between the rows of X and the rows of Y (both with 3 columns).

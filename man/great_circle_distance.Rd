@@ -2,18 +2,19 @@
 % Please edit documentation in R/distance.R
 \name{great_circle_distance}
 \alias{great_circle_distance}
-\title{Great-circle distance matrix on a unit sphere}
+\title{Great-circle distance matrix on a sphere}
 \usage{
-great_circle_distance(p1, p2)
+great_circle_distance(x1, x2)
 }
 \arguments{
-\item{p1, p2}{Matrices or vectors of spherical coordinates (theta, phi).}
+\item{x1, x2}{Matrices with three columns (x, y, z), or vectors of length 3
+for a single point. The points can have any nonzero radius.}
 }
 \value{
 A matrix of pair-wise great circle distances.
 }
 \description{
-Calculate the great-circle distance between two sets of points on a unit
-sphere. The distance is accurate for all pairs, from coincident to opposite
-points.
+Calculate the great-circle distance (the angle in radians) between two sets
+of points on a sphere centred at the origin. The distance is accurate for
+all pairs, from coincident to opposite points.
 }

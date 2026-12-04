@@ -1,7 +1,7 @@
 #' Cross-validated mean squared error objective for a warp-regularized Procrustes alignment
 #'
 #' Builds the objective function to minimize over the warp parameters. The
-#' returned function takes `params`, warps the coordinates with [warp()],
+#' returned function takes `params`, warps the locations with [warp()],
 #' builds the similarity matrix \eqn{S_{ij} = \exp(-\delta \, d(T(v_i), v_j))}
 #' from great-circle distances, and for each fold fits
 #' \eqn{R = \mathrm{polar}(X_{train}^\top M_{train} + \gamma S)} on the training
@@ -15,7 +15,10 @@
 #' @param X Data matrix: Stacking of frames (t x V).
 #' @param M Target matrix with the same dimensions as X.
 #' @param splits A list of indices for cross-validation splits. The elements should be numeric vectors and form a partition of the row indices of X and M. See [make_splits()].
-#' @param spherical_coord A matrix with two columns: theta and phi, one row per column of X.
+#' @param coords A matrix with three columns (x, y, z), one row per column of X:
+#'   the locations as points on a sphere centred at the origin. All points must
+#'   come from the same sphere; its radius does not matter, as each row is
+#'   scaled to unit length.
 #' @param gamma Regularization parameter.
 #' @param delta Scaling parameter for similarity computation.
 #' @param n_steps Number of RK4 steps used by [warp()] for flows with \eqn{L \ge 2}. Kept fixed so the objective is smooth in `params`.
@@ -26,19 +29,20 @@
 #'
 #' @examples
 #' \dontrun{
-#' objective = CV_MSE(X, M, make_splits(nrow(X)), spherical_coord, gamma = 1, delta = 1)
+#' objective = CV_MSE(X, M, make_splits(nrow(X)), coords, gamma = 1, delta = 1)
 #' objective(c(0.1, 0.2, 0.3))
 #' optim(rep(0, 3), objective)
 #' }
 #'
 #' @export
-CV_MSE = function(X, M, splits, spherical_coord, gamma, delta, n_steps = 100) {
-    check_inputs(X, M, splits, spherical_coord, gamma, delta, n_steps)
+CV_MSE = function(X, M, splits, coords, gamma, delta, n_steps = 100) {
+    check_inputs(X, M, splits, coords, gamma, delta, n_steps)
+    coords = unit_coords(coords)
     XtM = crossprod(X, M)
 
     function(params) {
-        warped = warp(spherical_coord, params, n_steps)
-        S = exp(-delta * great_circle_distance(warped, spherical_coord))
+        warped = warp(coords, params, n_steps)
+        S = exp(-delta * angle_matrix(warped, coords))
         cv_error(S, X, M, XtM, splits, gamma)
     }
 }

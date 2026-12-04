@@ -18,7 +18,7 @@ library(SMOPRO)
 set.seed(1)
 
 V = 50; n = 40
-coords = cartesian_to_spherical(matrix(rnorm(3 * V), ncol = 3))           # locations on the sphere
+coords = matrix(rnorm(3 * V), ncol = 3)                                    # locations on the sphere (x, y, z)
 X = matrix(rnorm(n * V), n)                                                # subject data (time x locations)
 M = X %*% polar(matrix(rnorm(V * V), V)) + 0.1 * matrix(rnorm(n * V), n)  # template
 
