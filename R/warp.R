@@ -1,13 +1,5 @@
-# Rotation matrix of the L = 1 stream-function flow.
-#
-# With the coefficient layout of flow() (sin m = 1, m = 0, cos m = 1) and
-# N = sqrt(3 / (4 pi)), the degree-1 stream function is
-#   psi(x) = omega . x,  omega = N (a[3], a[1], a[2]),
-# whose velocity grad(psi) x x = omega x x is constant in omega. Flowing for
-# time 1 gives x(1) = exp([omega]_x) x(0), which by Rodrigues' formula is
-#   R = I + sin(s)/s [omega]_x + (1 - cos(s))/s^2 [omega]_x^2,  s = |omega|.
-# 1 - cos(s) is written as 2 sin(s/2)^2 to avoid cancellation for small s.
-# See dev/notes/A1-rotation-matrix.pdf for the derivation.
+# 3 x 3 rotation matrix of the flow with L = 1 coefficients `a`, so that
+# warp(p, a) rotates the points p by it. Zero coefficients give the identity.
 rotation_matrix = function(a) {
     if (length(a) != 3) {
         stop("Rotation parameters must be the 3 coefficients of a degree-1 stream function.")
