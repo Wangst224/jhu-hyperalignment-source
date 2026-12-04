@@ -1,25 +1,30 @@
-# Convert L = 1 stream-function coefficients into the (theta, phi, alpha)
-# axis-angle parameters used by rigid_body_rotation().
+# Rotation matrix of the L = 1 stream-function flow.
 #
 # With the coefficient layout of flow() (sin m = 1, m = 0, cos m = 1) and
 # N = sqrt(3 / (4 pi)), the degree-1 stream function is
-#   psi = N (a[3] x + a[1] y + a[2] z) = N (omega0 . x),  omega0 = (a[3], a[1], a[2]),
-# whose flow dx/dt = grad(psi) x x = N omega0 x x is a rotation about omega0
-# with angular speed N |omega0|. At integration time 1 this is a rotation by
-# angle |omega| about axis omega / |omega|, with omega = N omega0.
-rotation_from_coefficients = function(a) {
+#   psi(x) = omega . x,  omega = N (a[3], a[1], a[2]),
+# whose velocity grad(psi) x x = omega x x is constant in omega. Flowing for
+# time 1 gives x(1) = exp([omega]_x) x(0), which by Rodrigues' formula is
+#   R = I + sin(s)/s [omega]_x + (1 - cos(s))/s^2 [omega]_x^2,  s = |omega|.
+# 1 - cos(s) is written as 2 sin(s/2)^2 to avoid cancellation for small s.
+# See dev/notes/A1-rotation-matrix.pdf for the derivation.
+rotation_matrix = function(a) {
     if (length(a) != 3) {
         stop("Rotation parameters must be the 3 coefficients of a degree-1 stream function.")
     }
 
     omega = sqrt(3/(4*pi)) * c(a[3], a[1], a[2])
-    angle = sqrt(sum(omega^2))
-    if (angle == 0) {
-        return(c(theta = 0, phi = 0, alpha = 0))
+    s = sqrt(sum(omega^2))
+    if (s == 0) {
+        return(diag(3))
     }
 
-    axis = cartesian_to_spherical(omega / angle)
-    c(theta = axis[1, 1], phi = axis[1, 2], alpha = angle)
+    # [omega]_x, the matrix with [omega]_x v = omega x v
+    K = matrix(c(       0,  omega[3], -omega[2],
+                -omega[3],         0,  omega[1],
+                 omega[2], -omega[1],         0), nrow = 3)
+
+    diag(3) + (sin(s) / s) * K + (2 * sin(s / 2)^2 / s^2) * (K %*% K)
 }
 
 #' Warp spherical coordinates by a stream-function flow
@@ -29,8 +34,8 @@ rotation_from_coefficients = function(a) {
 #' \eqn{L} is determined by `length(params)`, which must be \eqn{(L+1)^2 - 1}:
 #'
 #' * Length 3 (\eqn{L = 1}): the flow is a rigid rotation. It is computed
-#'   exactly with [rigid_body_rotation()] instead of by numerical integration,
-#'   so it is faster and agrees with `flow(spherical_coord, params)`.
+#'   exactly as a rotation matrix (Rodrigues' formula) instead of by numerical
+#'   integration, so it is faster and agrees with `flow(spherical_coord, params)`.
 #' * Length 8, 15, 24, ... (\eqn{L \ge 2}): the flow is integrated numerically
 #'   with [flow()].
 #'
@@ -48,7 +53,8 @@ warp = function(spherical_coord, params) {
     }
 
     if (L == 1) {
-        rigid_body_rotation(spherical_coord, rotation_from_coefficients(params))
+        # Points are rows, so x' = R x becomes P' = P R^T
+        cartesian_to_spherical(spherical_to_cartesian(spherical_coord) %*% t(rotation_matrix(params)))
     } else {
         flow(spherical_coord, params, alpha = 1)
     }

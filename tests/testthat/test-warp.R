@@ -33,11 +33,38 @@ test_that("a = (0, c, 0) is a rotation about z by c * sqrt(3 / (4 pi))", {
 })
 
 test_that("each coefficient rotates about the expected axis", {
-    # a[3] -> x axis, a[1] -> y axis, a[2] -> z axis
-    expect_equal(unname(rotation_from_coefficients(c(0, 0, 1))[1:2]), c(pi/2, 0))
-    expect_equal(unname(rotation_from_coefficients(c(1, 0, 0))[1:2]), c(pi/2, pi/2))
-    expect_equal(unname(rotation_from_coefficients(c(0, 1, 0))[1]), 0)
-    expect_equal(unname(rotation_from_coefficients(c(0, 0, 2))[3]), 2 * sqrt(3/(4*pi)))
+    # a[3] -> x axis, a[1] -> y axis, a[2] -> z axis: the axis is left fixed
+    expect_equal(drop(rotation_matrix(c(0, 0, 1)) %*% c(1, 0, 0)), c(1, 0, 0))
+    expect_equal(drop(rotation_matrix(c(1, 0, 0)) %*% c(0, 1, 0)), c(0, 1, 0))
+    expect_equal(drop(rotation_matrix(c(0, 1, 0)) %*% c(0, 0, 1)), c(0, 0, 1))
+    # The angle is sqrt(3 / (4 pi)) |a|, read off from trace(R) = 1 + 2 cos(angle)
+    expect_equal(sum(diag(rotation_matrix(c(0, 0, 2)))), 1 + 2 * cos(2 * sqrt(3/(4*pi))))
+})
+
+test_that("rotation_matrix() is a proper rotation, continuous at zero", {
+    set.seed(4)
+    for (a in list(rnorm(3), 5 * rnorm(3), 1e-9 * rnorm(3))) {
+        R = rotation_matrix(a)
+        expect_equal(crossprod(R), diag(3), tolerance = 1e-12)
+        expect_equal(det(R), 1, tolerance = 1e-12)
+    }
+    expect_identical(rotation_matrix(rep(0, 3)), diag(3))
+    # For small a, R is I + [omega]_x to first order
+    a = 1e-7 * c(1, 2, 3)
+    w = sqrt(3/(4*pi)) * c(a[3], a[1], a[2])
+    K = matrix(c(0, w[3], -w[2], -w[3], 0, w[1], w[2], -w[1], 0), 3)
+    expect_equal(rotation_matrix(a), diag(3) + K, tolerance = 1e-13)
+})
+
+test_that("length-3 params match rigid_body_rotation() with the same axis and angle", {
+    set.seed(6)
+    p = random_sphere_points(50)
+    # (theta, phi, alpha) axis-angle, including axes at and near the poles
+    rotations = list(c(1.0, 2.0, 0.7), c(0, 0, 1.3), c(1e-6, 0.5, 2.0), c(pi - 1e-6, 4.0, 0.4), c(2.5, 5.5, 3.0))
+    for (r in rotations) {
+        a = c(sin(r[1])*sin(r[2]), cos(r[1]), sin(r[1])*cos(r[2])) * r[3] / sqrt(3/(4*pi))
+        expect_same_points(warp(p, a), rigid_body_rotation(p, r), tolerance = 1e-12)
+    }
 })
 
 test_that("zero coefficients give the identity", {

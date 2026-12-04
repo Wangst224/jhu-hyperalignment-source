@@ -22,8 +22,8 @@ coefficients \code{params} for integration time 1 (see \code{\link[=flow]{flow()
 \details{
 \itemize{
 \item Length 3 (\eqn{L = 1}): the flow is a rigid rotation. It is computed
-exactly with \code{\link[=rigid_body_rotation]{rigid_body_rotation()}} instead of by numerical integration,
-so it is faster and agrees with \code{flow(spherical_coord, params)}.
+exactly as a rotation matrix (Rodrigues' formula) instead of by numerical
+integration, so it is faster and agrees with \code{flow(spherical_coord, params)}.
 \item Length 8, 15, 24, ... (\eqn{L \ge 2}): the flow is integrated numerically
 with \code{\link[=flow]{flow()}}.
 }

@@ -1,5 +1,5 @@
 # (theta, phi, alpha) axis-angle -> degree-1 stream-function coefficients,
-# the inverse of rotation_from_coefficients().
+# so rotations in the original parameterization can be passed to warp().
 axis_angle_to_coefficients = function(r) {
     c(sin(r[1])*sin(r[2]), cos(r[1]), sin(r[1])*cos(r[2])) * r[3] / sqrt(3/(4*pi))
 }
