@@ -36,9 +36,15 @@ builds the similarity matrix \eqn{S_{ij} = \exp(-\delta \, d(T(v_i), v_j))}
 from great-circle distances, and for each fold fits
 \eqn{R = \mathrm{polar}(X_{train}^\top M_{train} + \gamma S)} on the training
 rows and computes the mean squared error of \eqn{X_{test} R} against
-\eqn{M_{test}}. It returns the average over folds.
+\eqn{M_{test}}. It returns the average over folds, with every fold weighted
+equally whatever its size. \code{\link[=make_splits]{make_splits()}} makes folds whose sizes differ
+by at most one, so every row counts about equally.
 }
 \details{
+With \code{gamma = 0} the warp has no effect, and if a fold has fewer training
+rows than columns of \code{X} the fitted \eqn{R} is not unique, so the result
+depends on rounding.
+
 The inputs are checked, and everything that does not depend on \code{params}
 (including \eqn{X^\top M}) is computed, once when the objective is built, so
 repeated evaluations (for example by \code{\link[stats:optim]{stats::optim()}}) do not redo this work.
