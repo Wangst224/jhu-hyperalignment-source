@@ -4,12 +4,14 @@
 \alias{warp}
 \title{Warp spherical coordinates by a stream-function flow}
 \usage{
-warp(spherical_coord, params)
+warp(spherical_coord, params, n_steps = 100)
 }
 \arguments{
 \item{spherical_coord}{A matrix with two columns: theta and phi, or a numeric vector of length 2 representing a single point.}
 
 \item{params}{A numeric vector of stream-function coefficients of length \eqn{(L+1)^2 - 1} for some positive integer \eqn{L}.}
+
+\item{n_steps}{Number of RK4 steps for \eqn{L \ge 2}. Ignored for length-3 \code{params}.}
 }
 \value{
 A matrix with two columns: transformed theta and transformed phi.
@@ -24,7 +26,9 @@ coefficients \code{params} for integration time 1 (see \code{\link[=flow]{flow()
 \item Length 3 (\eqn{L = 1}): the flow is a rigid rotation. It is computed
 exactly as a rotation matrix (Rodrigues' formula) instead of by numerical
 integration, so it is faster and agrees with \code{flow(spherical_coord, params)}.
-\item Length 8, 15, 24, ... (\eqn{L \ge 2}): the flow is integrated numerically
-with \code{\link[=flow]{flow()}}.
+\item Length 8, 15, 24, ... (\eqn{L \ge 2}): all points are moved together in
+Cartesian coordinates with \code{n_steps} fixed Runge-Kutta (RK4) steps. With
+\code{n_steps} fixed, the result changes smoothly with \code{params}. Larger
+coefficients or a higher \eqn{L} need more steps for the same accuracy.
 }
 }

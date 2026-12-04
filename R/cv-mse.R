@@ -18,6 +18,7 @@
 #' @param spherical_coord A matrix with two columns: theta and phi, one row per column of X.
 #' @param gamma Regularization parameter.
 #' @param delta Scaling parameter for similarity computation.
+#' @param n_steps Number of RK4 steps used by [warp()] for flows with \eqn{L \ge 2}. Kept fixed so the objective is smooth in `params`.
 #'
 #' @return A function of `params` (stream-function coefficients passed to
 #'   [warp()]: length 3 for a rotation, \eqn{(L+1)^2 - 1} for a flow of degree
@@ -31,12 +32,12 @@
 #' }
 #'
 #' @export
-CV_MSE = function(X, M, splits, spherical_coord, gamma, delta) {
-    check_inputs(X, M, splits, spherical_coord, gamma, delta)
+CV_MSE = function(X, M, splits, spherical_coord, gamma, delta, n_steps = 100) {
+    check_inputs(X, M, splits, spherical_coord, gamma, delta, n_steps)
     XtM = crossprod(X, M)
 
     function(params) {
-        warped = warp(spherical_coord, params)
+        warped = warp(spherical_coord, params, n_steps)
         S = exp(-delta * great_circle_distance(warped, spherical_coord))
         cv_error(S, X, M, XtM, splits, gamma)
     }

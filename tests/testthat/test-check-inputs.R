@@ -6,7 +6,7 @@ valid_inputs = function() {
         M = matrix(rnorm(n * V), n),
         splits = make_splits(n, 4),
         coords = random_sphere_points(V, theta_margin = 0.3),
-        gamma = 1, delta = 1
+        gamma = 1, delta = 1, n_steps = 100
     )
 }
 
@@ -16,12 +16,12 @@ build_with = function(...) {
     d = valid_inputs()
     replacements = list(...)
     d[names(replacements)] = replacements   # replace whole inputs (modifyList would merge lists like splits)
-    CV_MSE(d$X, d$M, d$splits, d$coords, d$gamma, d$delta)
+    CV_MSE(d$X, d$M, d$splits, d$coords, d$gamma, d$delta, d$n_steps)
 }
 
 test_that("valid inputs pass and give an objective function", {
     d = valid_inputs()
-    expect_silent(check_inputs(d$X, d$M, d$splits, d$coords, d$gamma, d$delta))
+    expect_silent(check_inputs(d$X, d$M, d$splits, d$coords, d$gamma, d$delta, d$n_steps))
     expect_type(build_with(), "closure")
     expect_type(build_with(gamma = 0), "closure")
 })
@@ -61,4 +61,11 @@ test_that("bad gamma or delta is rejected", {
     expect_error(build_with(gamma = NA_real_), "gamma must be")
     expect_error(build_with(delta = 0), "delta must be")
     expect_error(build_with(delta = -2), "delta must be")
+})
+
+test_that("bad n_steps is rejected", {
+    expect_error(build_with(n_steps = 0), "n_steps must be")
+    expect_error(build_with(n_steps = 10.5), "n_steps must be")
+    expect_error(build_with(n_steps = c(10, 20)), "n_steps must be")
+    expect_error(build_with(n_steps = NA_real_), "n_steps must be")
 })

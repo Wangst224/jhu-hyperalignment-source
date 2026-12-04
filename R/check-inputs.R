@@ -1,6 +1,6 @@
 # Validate the inputs fixed when building the CV_MSE() objective.
 # Stops with a message naming the problem; returns invisible(TRUE) otherwise.
-check_inputs = function(X, M, splits, spherical_coord, gamma, delta) {
+check_inputs = function(X, M, splits, spherical_coord, gamma, delta, n_steps) {
     is_scalar = function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
 
     # Data matrices
@@ -41,6 +41,7 @@ check_inputs = function(X, M, splits, spherical_coord, gamma, delta) {
     # Tuning parameters
     if (!is_scalar(gamma) || gamma < 0) stop("gamma must be a single finite number >= 0.")
     if (!is_scalar(delta) || delta <= 0) stop("delta must be a single finite number > 0.")
+    check_n_steps(n_steps)
 
     invisible(TRUE)
 }

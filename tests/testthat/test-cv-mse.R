@@ -60,9 +60,8 @@ test_that("CV_MSE reproduces the saved values from the original code", {
     }
     for (case in fx$flow_cases) {
         objective = CV_MSE(i$X, i$M, i$splits, i$coords, case$gamma, case$delta)
-        # A length-3 flow case is now computed as an exact rotation, so it only
-        # matches the original numerical flow to the solver's accuracy.
-        tol = if (length(case$a) == 3) 1e-6 else 1e-10
-        expect_equal(objective(case$a), case$value, tolerance = tol)
+        # The rotation (length 3) and the RK4 flow (longer) differ from the
+        # original lsoda flow by about its tolerance.
+        expect_equal(objective(case$a), case$value, tolerance = 1e-6)
     }
 })

@@ -4,7 +4,7 @@
 \alias{CV_MSE}
 \title{Cross-validated mean squared error objective for a warp-regularized Procrustes alignment}
 \usage{
-CV_MSE(X, M, splits, spherical_coord, gamma, delta)
+CV_MSE(X, M, splits, spherical_coord, gamma, delta, n_steps = 100)
 }
 \arguments{
 \item{X}{Data matrix: Stacking of frames (t x V).}
@@ -18,6 +18,8 @@ CV_MSE(X, M, splits, spherical_coord, gamma, delta)
 \item{gamma}{Regularization parameter.}
 
 \item{delta}{Scaling parameter for similarity computation.}
+
+\item{n_steps}{Number of RK4 steps used by \code{\link[=warp]{warp()}} for flows with \eqn{L \ge 2}. Kept fixed so the objective is smooth in \code{params}.}
 }
 \value{
 A function of \code{params} (stream-function coefficients passed to

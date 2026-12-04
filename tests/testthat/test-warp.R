@@ -17,11 +17,20 @@ test_that("length-3 params (exact rotation) agree with the numerical L = 1 flow"
     }
 })
 
-test_that("longer params are passed to flow()", {
+test_that("longer params agree with the numerical flow(), also near the poles", {
     set.seed(5)
-    p = random_sphere_points(15, theta_margin = 0.5)
-    a = 0.2 * rnorm(8)
-    expect_equal(warp(p, a), flow(p, a, alpha = 1))
+    near_poles = cbind(theta = c(1e-3, 0.05, pi - 1e-3, pi - 0.05), phi = c(0.3, 2, 4, 5.5))
+    p = rbind(random_sphere_points(30), near_poles)
+    for (a in list(0.5 * rnorm(8), 0.3 * rnorm(15))) {
+        expect_same_points(warp(p, a), flow(p, a), tolerance = 1e-5)
+    }
+})
+
+test_that("invalid n_steps is rejected for flows but ignored for rotations", {
+    p = random_sphere_points(5)
+    expect_error(warp(p, rep(0.1, 8), n_steps = 0), "n_steps must be")
+    expect_error(warp(p, rep(0.1, 8), n_steps = 2.5), "n_steps must be")
+    expect_silent(warp(p, rep(0.1, 3), n_steps = 0))
 })
 
 test_that("a = (0, c, 0) is a rotation about z by c * sqrt(3 / (4 pi))", {
