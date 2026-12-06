@@ -21,21 +21,22 @@ stream_coefficients = function(a) {
     list(L = L, C = C, S = S)
 }
 
-# Associated Legendre functions divided by sin(theta)^m, which are polynomials
-# in z. Returns a list over m = 0..L of V x (L + 1) matrices with column l + 1
-# holding the value for degree l (zero for l < m).
+# Q, the associated Legendre functions divided by sin(theta)^m (so that
+# P = Q sin(theta)^m), which are polynomials in z. Returns a list over
+# m = 0..L of V x (L + 1) matrices with column l + 1 holding the value for
+# degree l (zero for l < m).
 legendre_polynomials = function(z, L) {
     out = vector("list", L + 1)
-    P_mm = 1
+    Q_mm = 1
     for (m in 0:L) {
-        if (m > 0) P_mm = -(2*m - 1) * P_mm
-        P = matrix(0, length(z), L + 1)
-        P[, m + 1] = P_mm
-        if (m + 1 <= L) P[, m + 2] = (2*m + 1) * z * P_mm
+        if (m > 0) Q_mm = -(2*m - 1) * Q_mm
+        Q = matrix(0, length(z), L + 1)
+        Q[, m + 1] = Q_mm
+        if (m + 1 <= L) Q[, m + 2] = (2*m + 1) * z * Q_mm
         if (m + 2 <= L) for (l in (m + 2):L) {
-            P[, l + 1] = ((2*l - 1) * z * P[, l] - (l + m - 1) * P[, l - 1]) / (l - m)
+            Q[, l + 1] = ((2*l - 1) * z * Q[, l] - (l + m - 1) * Q[, l - 1]) / (l - m)
         }
-        out[[m + 1]] = P
+        out[[m + 1]] = Q
     }
     out
 }
@@ -53,7 +54,7 @@ stream_velocity = function(X, coef) {
         A[, m + 1] = x * A[, m] - y * B[, m]
         B[, m + 1] = x * B[, m] + y * A[, m]
     }
-    P = legendre_polynomials(z, L)
+    Q = legendre_polynomials(z, L)
 
     # Gradient of the stream function extended as a polynomial in (x, y, z)
     Fx = 0; Fy = 0; Fz = 0
@@ -62,12 +63,12 @@ stream_velocity = function(X, coef) {
             C = coef$C[l, m + 1]
             S = coef$S[l, m + 1]
             if (m < l) {
-                Fz = Fz - P[[m + 2]][, l + 1] * (C * A[, m + 1] + S * B[, m + 1])
+                Fz = Fz - Q[[m + 2]][, l + 1] * (C * A[, m + 1] + S * B[, m + 1])
             }
             if (m >= 1) {
-                mP = m * P[[m + 1]][, l + 1]
-                Fx = Fx + mP * (C * A[, m] + S * B[, m])
-                Fy = Fy + mP * (S * A[, m] - C * B[, m])
+                mQ = m * Q[[m + 1]][, l + 1]
+                Fx = Fx + mQ * (C * A[, m] + S * B[, m])
+                Fy = Fy + mQ * (S * A[, m] - C * B[, m])
             }
         }
     }
