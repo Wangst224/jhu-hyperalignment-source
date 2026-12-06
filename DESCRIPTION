@@ -1,6 +1,6 @@
 Package: SMOPRO
 Title: Smooth Procrustes Hyperalignment on the Sphere
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Shengtao", "Wang", , "swang315@jh.edu", role = c("aut", "cre"))
 Description: Aligns a subject's data to a template with an orthogonal
@@ -15,8 +15,6 @@ Depends:
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
-Imports: 
-    deSolve
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3

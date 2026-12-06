@@ -36,7 +36,7 @@ test_that("splits work as input to CV_MSE", {
     set.seed(1)
     X = matrix(rnorm(60), 12)
     M = matrix(rnorm(60), 12)
-    coords = random_sphere_points(5, theta_margin = 0.3)
+    coords = random_unit_vectors(5)
     out = CV_MSE(X, M, make_splits(12, 4), coords, gamma = 1, delta = 1)(c(0.1, 0.2, 0.3))
     expect_length(out, 1)
     expect_true(is.finite(out))

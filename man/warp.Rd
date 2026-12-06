@@ -2,29 +2,21 @@
 % Please edit documentation in R/warp.R
 \name{warp}
 \alias{warp}
-\title{Warp spherical coordinates by a stream-function flow}
+\title{Warp points on the unit sphere}
 \usage{
-warp(spherical_coord, params)
+warp(coords, params, n_steps = 100)
 }
 \arguments{
-\item{spherical_coord}{A matrix with two columns: theta and phi, or a numeric vector of length 2 representing a single point.}
+\item{coords}{Unit vectors: a matrix with columns x, y, z.}
 
-\item{params}{A numeric vector of stream-function coefficients of length \eqn{(L+1)^2 - 1} for some positive integer \eqn{L}.}
+\item{params}{Warp parameters.}
+
+\item{n_steps}{Number of integration steps for flows.}
 }
 \value{
-A matrix with two columns: transformed theta and transformed phi.
+The warped points, as a matrix with columns x, y, z.
 }
 \description{
-Transforms points on the sphere by flowing along the stream function with
-coefficients \code{params} for integration time 1 (see \code{\link[=flow]{flow()}}). The degree
-\eqn{L} is determined by \code{length(params)}, which must be \eqn{(L+1)^2 - 1}:
-}
-\details{
-\itemize{
-\item Length 3 (\eqn{L = 1}): the flow is a rigid rotation. It is computed
-exactly with \code{\link[=rigid_body_rotation]{rigid_body_rotation()}} instead of by numerical integration,
-so it is faster and agrees with \code{flow(spherical_coord, params)}.
-\item Length 8, 15, 24, ... (\eqn{L \ge 2}): the flow is integrated numerically
-with \code{\link[=flow]{flow()}}.
-}
+Moves the points by a rotation (3 parameters) or by a smooth flow (8, 15,
+24, ... parameters).
 }

@@ -2,16 +2,16 @@
 % Please edit documentation in R/distance.R
 \name{great_circle_distance}
 \alias{great_circle_distance}
-\title{Haversine great-circle distance matrix on a unit sphere}
+\title{Great-circle distance between two sets of points}
 \usage{
-great_circle_distance(p1, p2)
+great_circle_distance(X, Y)
 }
 \arguments{
-\item{p1, p2}{Matrices or vectors of spherical coordinates (theta, phi).}
+\item{X, Y}{Matrices with columns x, y, z.}
 }
 \value{
-A matrix of pair-wise great circle distances.
+A matrix with one row per row of \code{X} and one column per row of \code{Y}.
 }
 \description{
-Calculate the great-circle distance between two sets of points on a unit sphere using the Haversine formula (for numerical stability).
+Returns the angle in radians between every row of \code{X} and every row of \code{Y}.
 }

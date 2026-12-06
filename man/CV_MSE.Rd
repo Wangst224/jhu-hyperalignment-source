@@ -2,47 +2,39 @@
 % Please edit documentation in R/cv-mse.R
 \name{CV_MSE}
 \alias{CV_MSE}
-\title{Cross-validated mean squared error objective for a warp-regularized Procrustes alignment}
+\title{Cross-validated objective for smooth Procrustes alignment}
 \usage{
-CV_MSE(X, M, splits, spherical_coord, gamma, delta)
+CV_MSE(X, M, splits, coords, gamma, delta, n_steps = 100)
 }
 \arguments{
-\item{X}{Data matrix: Stacking of frames (t x V).}
+\item{X}{Data matrix (time points x locations).}
 
-\item{M}{Target matrix with the same dimensions as X.}
+\item{M}{Template matrix with the same dimensions as \code{X}.}
 
-\item{splits}{A list of indices for cross-validation splits. The elements should be numeric vectors and form a partition of the row indices of X and M. See \code{\link[=make_splits]{make_splits()}}.}
+\item{splits}{Cross-validation folds: a list of row indices that together
+cover every row once. See \code{\link[=make_splits]{make_splits()}}.}
 
-\item{spherical_coord}{A matrix with two columns: theta and phi, one row per column of X.}
+\item{coords}{Locations on a sphere: a matrix with columns x, y, z and one
+row per column of \code{X}.}
 
-\item{gamma}{Regularization parameter.}
+\item{gamma}{Regularization weight, a number > 0.}
 
-\item{delta}{Scaling parameter for similarity computation.}
+\item{delta}{Similarity decay rate, a number > 0.}
+
+\item{n_steps}{Number of integration steps for flows.}
 }
 \value{
-A function of \code{params} (stream-function coefficients passed to
-\code{\link[=warp]{warp()}}: length 3 for a rotation, \eqn{(L+1)^2 - 1} for a flow of degree
-\eqn{L}) that returns the cross-validated mean squared error.
+A function of the warp parameters (length 3 for a rotation, 8, 15,
+24, ... for a flow) that returns the cross-validated error.
 }
 \description{
-Builds the objective function to minimize over the warp parameters. The
-returned function takes \code{params}, warps the coordinates with \code{\link[=warp]{warp()}},
-builds the similarity matrix \eqn{S_{ij} = \exp(-\delta \, d(T(v_i), v_j))}
-from great-circle distances, and for each fold fits
-\eqn{R = \mathrm{polar}(X_{train}^\top M_{train} + \gamma S)} on the training
-rows and computes the mean squared error of \eqn{X_{test} R} against
-\eqn{M_{test}}. It returns the average over folds.
-}
-\details{
-The inputs are checked, and everything that does not depend on \code{params}
-(including \eqn{X^\top M}) is computed, once when the objective is built, so
-repeated evaluations (for example by \code{\link[stats:optim]{stats::optim()}}) do not redo this work.
+Builds the function to minimize over the warp parameters: it returns the
+cross-validated mean squared error of aligning \code{X} to \code{M}.
 }
 \examples{
 \dontrun{
-objective = CV_MSE(X, M, make_splits(nrow(X)), spherical_coord, gamma = 1, delta = 1)
-objective(c(0.1, 0.2, 0.3))
-optim(rep(0, 3), objective)
+objective = CV_MSE(X, M, make_splits(nrow(X)), coords, gamma = 1, delta = 1)
+optim(c(0.1, 0.1, 0.1), objective)
 }
 
 }

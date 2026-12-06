@@ -1,43 +1,43 @@
-#' Cross-validated mean squared error objective for a warp-regularized Procrustes alignment
+#' Cross-validated objective for smooth Procrustes alignment
 #'
-#' Builds the objective function to minimize over the warp parameters. The
-#' returned function takes `params`, warps the coordinates with [warp()],
-#' builds the similarity matrix \eqn{S_{ij} = \exp(-\delta \, d(T(v_i), v_j))}
-#' from great-circle distances, and for each fold fits
-#' \eqn{R = \mathrm{polar}(X_{train}^\top M_{train} + \gamma S)} on the training
-#' rows and computes the mean squared error of \eqn{X_{test} R} against
-#' \eqn{M_{test}}. It returns the average over folds.
+#' Builds the function to minimize over the warp parameters: it returns the
+#' cross-validated mean squared error of aligning `X` to `M`.
 #'
-#' The inputs are checked, and everything that does not depend on `params`
-#' (including \eqn{X^\top M}) is computed, once when the objective is built, so
-#' repeated evaluations (for example by [stats::optim()]) do not redo this work.
+#' @param X Data matrix (time points x locations).
+#' @param M Template matrix with the same dimensions as `X`.
+#' @param splits Cross-validation folds: a list of row indices that together
+#'   cover every row once. See [make_splits()].
+#' @param coords Locations on a sphere: a matrix with columns x, y, z and one
+#'   row per column of `X`.
+#' @param gamma Regularization weight, a number > 0.
+#' @param delta Similarity decay rate, a number > 0.
+#' @param n_steps Number of integration steps for flows.
 #'
-#' @param X Data matrix: Stacking of frames (t x V).
-#' @param M Target matrix with the same dimensions as X.
-#' @param splits A list of indices for cross-validation splits. The elements should be numeric vectors and form a partition of the row indices of X and M. See [make_splits()].
-#' @param spherical_coord A matrix with two columns: theta and phi, one row per column of X.
-#' @param gamma Regularization parameter.
-#' @param delta Scaling parameter for similarity computation.
-#'
-#' @return A function of `params` (stream-function coefficients passed to
-#'   [warp()]: length 3 for a rotation, \eqn{(L+1)^2 - 1} for a flow of degree
-#'   \eqn{L}) that returns the cross-validated mean squared error.
+#' @return A function of the warp parameters (length 3 for a rotation, 8, 15,
+#'   24, ... for a flow) that returns the cross-validated error.
 #'
 #' @examples
 #' \dontrun{
-#' objective = CV_MSE(X, M, make_splits(nrow(X)), spherical_coord, gamma = 1, delta = 1)
-#' objective(c(0.1, 0.2, 0.3))
-#' optim(rep(0, 3), objective)
+#' objective = CV_MSE(X, M, make_splits(nrow(X)), coords, gamma = 1, delta = 1)
+#' optim(c(0.1, 0.1, 0.1), objective)
 #' }
 #'
 #' @export
-CV_MSE = function(X, M, splits, spherical_coord, gamma, delta) {
-    check_inputs(X, M, splits, spherical_coord, gamma, delta)
+CV_MSE = function(X, M, splits, coords, gamma, delta, n_steps = 100) {
+    check_inputs(X, M, splits, coords, gamma, delta, n_steps)
+    coords = coords / sqrt(rowSums(coords^2))
     XtM = crossprod(X, M)
 
     function(params) {
-        warped = warp(spherical_coord, params)
-        S = exp(-delta * great_circle_distance(warped, spherical_coord))
+        if (!is.numeric(params) || any(!is.finite(params))) {
+            stop("params must be a vector of finite numbers.")
+        }
+        L = sqrt(length(params) + 1) - 1
+        if (length(params) < 3 || L != round(L)) {
+            stop("length(params) must be (L+1)^2 - 1 for a positive integer L: 3, 8, 15, 24, ...")
+        }
+        warped = warp(coords, params, n_steps)
+        S = exp(-delta * great_circle_distance(warped, coords))
         cv_error(S, X, M, XtM, splits, gamma)
     }
 }

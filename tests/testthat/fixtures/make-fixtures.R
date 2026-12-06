@@ -31,7 +31,7 @@ rotation_cases = list(
     list(rotation = c(2.0, 5.0, 1.9), gamma = 5, delta = 3)
 )
 
-# Small coefficients keep trajectories away from the poles, where the current
+# Small coefficients keep trajectories away from the poles, where the original
 # flow() is known to be inaccurate.
 flow_cases = list(
     list(a = c(0, 1, 0), gamma = 1, delta = 1),

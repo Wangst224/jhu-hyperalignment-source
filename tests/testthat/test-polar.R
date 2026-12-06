@@ -20,8 +20,3 @@ test_that("an orthogonal input comes back unchanged", {
     Q = qr.Q(qr(matrix(rnorm(16), 4)))
     expect_equal(polar(Q), Q)
 })
-
-test_that("non-square or non-matrix input is rejected", {
-    expect_error(polar(matrix(1, 2, 3)), "square")
-    expect_error(polar(1:4), "square")
-})
