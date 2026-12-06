@@ -2,35 +2,21 @@
 % Please edit documentation in R/warp.R
 \name{warp}
 \alias{warp}
-\title{Warp points on a sphere by a stream-function flow}
+\title{Warp points on the unit sphere}
 \usage{
 warp(coords, params, n_steps = 100)
 }
 \arguments{
-\item{coords}{A matrix of unit vectors with three columns (x, y, z), one row per point.}
+\item{coords}{Unit vectors: a matrix with columns x, y, z.}
 
-\item{params}{A numeric vector of stream-function coefficients of length \eqn{(L+1)^2 - 1} for some positive integer \eqn{L}.}
+\item{params}{Warp parameters.}
 
-\item{n_steps}{Number of RK4 steps for \eqn{L \ge 2}. Ignored for length-3 \code{params}.}
+\item{n_steps}{Number of integration steps for flows.}
 }
 \value{
-A matrix with three columns (x, y, z): the warped points on the unit sphere.
+The warped points, as a matrix with columns x, y, z.
 }
 \description{
-Transforms points on the unit sphere by flowing along the stream function with
-coefficients \code{params} for integration time 1. The degree \eqn{L} is
-determined by \code{length(params)}, which must be \eqn{(L+1)^2 - 1}:
-}
-\details{
-\itemize{
-\item Length 3 (\eqn{L = 1}): the flow is a rigid rotation, computed exactly as
-a rotation matrix.
-\item Length 8, 15, 24, ... (\eqn{L \ge 2}): all points are moved together with
-\code{n_steps} fixed Runge-Kutta (RK4) steps. With \code{n_steps} fixed, the result
-changes smoothly with \code{params}. Larger coefficients or a higher \eqn{L}
-need more steps for the same accuracy.
-}
-
-The inputs are not checked here: \code{\link[=CV_MSE]{CV_MSE()}} checks them before calling this
-function.
+Moves the points by a rotation (3 parameters) or by a smooth flow (8, 15,
+24, ... parameters).
 }
