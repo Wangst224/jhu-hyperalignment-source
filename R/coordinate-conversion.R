@@ -19,7 +19,7 @@ spherical_to_cartesian = function(spherical_coord) {
     y = sin(theta) * sin(phi)
     z = cos(theta)
 
-    return(cbind(x, y, z))
+    cbind(x, y, z)
 }
 
 #' Coordinate conversion: Cartesian to spherical
@@ -40,10 +40,9 @@ cartesian_to_spherical = function(cartesian_coord) {
     y = cartesian_coord[, 2]
     z = cartesian_coord[, 3]
 
-    r = sqrt(x^2 + y^2 + z^2)
-    theta = acos(z / r)
+    theta = atan2(sqrt(x^2 + y^2), z)
     phi = atan2(y, x)
     phi[phi < 0] = phi[phi < 0] + 2 * pi
 
-    return(cbind(theta, phi))
+    cbind(theta, phi)
 }
