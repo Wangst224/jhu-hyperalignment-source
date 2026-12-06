@@ -48,6 +48,25 @@ test_that("the objective returns a single non-negative number", {
     expect_gte(out, 0)
 })
 
+test_that("the objective rejects params of a bad length or with bad values", {
+    objective = cv_objective(cv_inputs())
+    for (n in c(0, 1, 2, 4, 5, 9)) {
+        expect_error(objective(rep(0, n)), "length\\(params\\)")
+    }
+    expect_error(objective(c(0.1, NA, 0.3)), "finite numbers")
+    expect_error(objective(c(0.1, Inf, 0.3)), "finite numbers")
+    expect_error(objective(c("a", "b", "c")), "finite numbers")
+})
+
+test_that("coords of any radius give the same objective", {
+    d = cv_inputs()
+    a = c(0.1, 0.2, 0.3)
+    b = 0.2 * c(1, -1, 0.5, 0.3, -0.7, 0.2, 0.4, -0.1)
+    d100 = d; d100$coords = 100 * d$coords
+    expect_equal(cv_objective(d100)(a), cv_objective(d)(a))
+    expect_equal(cv_objective(d100)(b), cv_objective(d)(b))
+})
+
 # Values computed by the original CV_MSE_rotation() / CV_MSE_flow() at commit
 # 0bebfe2 (see fixtures/make-fixtures.R). Inputs are stored in the fixture, so
 # this does not depend on the RNG.

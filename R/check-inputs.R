@@ -14,8 +14,11 @@ check_inputs = function(X, M, splits, coords, gamma, delta, n_steps) {
     if (any(!is.finite(M))) stop("M contains NA, NaN or infinite values.")
 
     # Coordinates
-    if (!is.matrix(coords)) stop("coords must be a numeric matrix with three columns (x, y, z).")
-    unit_coords(coords)   # stops if coords has the wrong shape, missing values or a zero row
+    if (!is.matrix(coords) || !is.numeric(coords) || ncol(coords) != 3) {
+        stop("coords must be a numeric matrix with three columns (x, y, z).")
+    }
+    if (any(!is.finite(coords))) stop("coords contains NA, NaN or infinite values.")
+    if (any(rowSums(coords^2) == 0)) stop("coords contains a point at the origin.")
     if (nrow(coords) != ncol(X)) {
         stop(sprintf("coords must have one row per column of X (%d rows, X has %d columns).",
                      nrow(coords), ncol(X)))
@@ -39,7 +42,9 @@ check_inputs = function(X, M, splits, coords, gamma, delta, n_steps) {
     # Tuning parameters
     if (!is_scalar(gamma) || gamma < 0) stop("gamma must be a single finite number >= 0.")
     if (!is_scalar(delta) || delta <= 0) stop("delta must be a single finite number > 0.")
-    check_n_steps(n_steps)
+    if (!is_scalar(n_steps) || n_steps < 1 || n_steps != round(n_steps)) {
+        stop("n_steps must be a single positive whole number.")
+    }
 
     invisible(TRUE)
 }

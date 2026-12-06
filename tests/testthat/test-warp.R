@@ -19,14 +19,6 @@ test_that("warp() matches the original numerical flow(), also near the poles", {
     }
 })
 
-test_that("invalid n_steps is rejected for flows but ignored for rotations", {
-    set.seed(1)
-    X = random_unit_vectors(5)
-    expect_error(warp(X, rep(0.1, 8), n_steps = 0), "n_steps must be")
-    expect_error(warp(X, rep(0.1, 8), n_steps = 2.5), "n_steps must be")
-    expect_silent(warp(X, rep(0.1, 3), n_steps = 0))
-})
-
 test_that("a = (0, c, 0) is a rotation about z by c * sqrt(3 / (4 pi))", {
     set.seed(2)
     X = random_unit_vectors(30)
@@ -68,28 +60,9 @@ test_that("zero coefficients give the identity", {
     expect_lt(max_gap(warp(X, rep(0, 8)), X), 1e-15)
 })
 
-test_that("points of any radius give the same unit-sphere result", {
-    set.seed(5)
-    X = random_unit_vectors(20)
-    for (a in list(rnorm(3), 0.3 * rnorm(8))) {
-        expect_equal(warp(100 * X, a), warp(X, a))
-    }
-    expect_equal(dim(warp(c(0, 0, 2), rnorm(3))), c(1L, 3L))
-})
-
 test_that("the output has columns x, y, z for rotations and flows", {
     set.seed(6)
     X = random_unit_vectors(4)
     expect_equal(colnames(warp(X, rnorm(3))), c("x", "y", "z"))
     expect_equal(colnames(warp(X, 0.2 * rnorm(8))), c("x", "y", "z"))
-})
-
-test_that("invalid coords and parameter lengths are rejected", {
-    X = rbind(c(1, 0, 0), c(0, 1, 0))
-    for (n in c(0, 1, 2, 4, 5, 9)) {
-        expect_error(warp(X, rep(0, n)), "length\\(params\\)")
-    }
-    expect_error(warp(X[, 1:2], rep(0, 3)), "three columns")
-    expect_error(warp(rbind(X, 0), rep(0, 3)), "origin")
-    expect_error(warp(rbind(X, NA), rep(0, 3)), "contains NA")
 })

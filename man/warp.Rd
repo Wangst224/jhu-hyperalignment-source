@@ -7,10 +7,7 @@
 warp(coords, params, n_steps = 100)
 }
 \arguments{
-\item{coords}{A matrix with three columns (x, y, z), one row per point, or a
-vector of length 3 for a single point. The points must come from the same
-sphere centred at the origin; its radius does not matter, as each row is
-scaled to unit length.}
+\item{coords}{A matrix of unit vectors with three columns (x, y, z), one row per point.}
 
 \item{params}{A numeric vector of stream-function coefficients of length \eqn{(L+1)^2 - 1} for some positive integer \eqn{L}.}
 
@@ -20,7 +17,7 @@ scaled to unit length.}
 A matrix with three columns (x, y, z): the warped points on the unit sphere.
 }
 \description{
-Transforms points on the sphere by flowing along the stream function with
+Transforms points on the unit sphere by flowing along the stream function with
 coefficients \code{params} for integration time 1. The degree \eqn{L} is
 determined by \code{length(params)}, which must be \eqn{(L+1)^2 - 1}:
 }
@@ -33,4 +30,7 @@ a rotation matrix.
 changes smoothly with \code{params}. Larger coefficients or a higher \eqn{L}
 need more steps for the same accuracy.
 }
+
+The inputs are not checked here: \code{\link[=CV_MSE]{CV_MSE()}} checks them before calling this
+function.
 }

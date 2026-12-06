@@ -43,10 +43,17 @@
 #' @export
 CV_MSE = function(X, M, splits, coords, gamma, delta, n_steps = 100) {
     check_inputs(X, M, splits, coords, gamma, delta, n_steps)
-    coords = unit_coords(coords)
+    coords = coords / sqrt(rowSums(coords^2))
     XtM = crossprod(X, M)
 
     function(params) {
+        if (!is.numeric(params) || any(!is.finite(params))) {
+            stop("params must be a vector of finite numbers.")
+        }
+        L = sqrt(length(params) + 1) - 1
+        if (length(params) < 3 || L != round(L)) {
+            stop("length(params) must be (L+1)^2 - 1 for a positive integer L: 3, 8, 15, 24, ...")
+        }
         warped = warp(coords, params, n_steps)
         S = exp(-delta * angle_matrix(warped, coords))
         cv_error(S, X, M, XtM, splits, gamma)
