@@ -40,7 +40,7 @@ check_inputs = function(X, M, splits, coords, gamma, delta, n_steps) {
     if (length(idx) != n) stop(sprintf("splits does not cover every row of X (%d of %d rows).", length(idx), n))
 
     # Tuning parameters
-    if (!is_scalar(gamma) || gamma < 0) stop("gamma must be a single finite number >= 0.")
+    if (!is_scalar(gamma) || gamma <= 0) stop("gamma must be a single finite number > 0.")
     if (!is_scalar(delta) || delta <= 0) stop("delta must be a single finite number > 0.")
     if (!is_scalar(n_steps) || n_steps < 1 || n_steps != round(n_steps)) {
         stop("n_steps must be a single positive whole number.")

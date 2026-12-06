@@ -41,10 +41,6 @@ equally whatever its size. \code{\link[=make_splits]{make_splits()}} makes folds
 by at most one, so every row counts about equally.
 }
 \details{
-With \code{gamma = 0} the warp has no effect, and if a fold has fewer training
-rows than columns of \code{X} the fitted \eqn{R} is not unique, so the result
-depends on rounding.
-
 The inputs are checked, and everything that does not depend on \code{params}
 (including \eqn{X^\top M}) is computed, once when the objective is built, so
 repeated evaluations (for example by \code{\link[stats:optim]{stats::optim()}}) do not redo this work.

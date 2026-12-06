@@ -23,7 +23,7 @@ test_that("valid inputs pass and give an objective function", {
     d = valid_inputs()
     expect_silent(check_inputs(d$X, d$M, d$splits, d$coords, d$gamma, d$delta, d$n_steps))
     expect_type(build_with(), "closure")
-    expect_type(build_with(gamma = 0), "closure")
+    expect_error(build_with(gamma = 0), "gamma must be")
 })
 
 test_that("bad data matrices are rejected", {

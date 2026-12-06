@@ -34,14 +34,6 @@ test_that("zero rotation and zero flow give the same value", {
     expect_equal(objective(rep(0, 3)), objective(rep(0, 8)))
 })
 
-test_that("with gamma = 0 the warp does not matter", {
-    objective = cv_objective(cv_inputs(), gamma = 0, delta = 1)
-    base = objective(rep(0, 3))
-    set.seed(12)
-    expect_equal(objective(rnorm(3)), base)
-    expect_equal(objective(0.3 * rnorm(8)), base)
-})
-
 test_that("the objective returns a single non-negative number", {
     out = cv_objective(cv_inputs(), gamma = 1, delta = 1)(c(0.1, 0.2, 0.3))
     expect_length(out, 1)
