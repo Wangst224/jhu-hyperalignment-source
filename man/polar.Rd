@@ -2,7 +2,7 @@
 % Please edit documentation in R/polar-decomposition.R
 \name{polar}
 \alias{polar}
-\title{Polar decomposition of a matrix}
+\title{Orthogonal factor of the polar decomposition}
 \usage{
 polar(X)
 }
@@ -10,8 +10,8 @@ polar(X)
 \item{X}{A square matrix.}
 }
 \value{
-The polar component of the matrix X.
+The orthogonal matrix closest to \code{X}.
 }
 \description{
-Compute the polar component of a matrix using Singular Value Decomposition (SVD).
+Orthogonal factor of the polar decomposition
 }
