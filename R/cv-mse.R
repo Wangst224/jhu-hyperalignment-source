@@ -37,7 +37,7 @@ CV_MSE = function(X, M, splits, coords, gamma, delta, n_steps = 100) {
             stop("length(params) must be (L+1)^2 - 1 for a positive integer L: 3, 8, 15, 24, ...")
         }
         warped = warp(coords, params, n_steps)
-        S = exp(-delta * angle_matrix(warped, coords))
+        S = exp(-delta * great_circle_distance(warped, coords))
         cv_error(S, X, M, XtM, splits, gamma)
     }
 }

@@ -1,28 +1,13 @@
-#' Great-circle distance matrix on a sphere
+#' Great-circle distance between two sets of points
 #'
-#' Calculate the great-circle distance (the angle in radians) between two sets
-#' of points on a sphere centred at the origin. The distance is accurate for
-#' all pairs, from coincident to opposite points.
+#' Returns the angle in radians between every row of `X` and every row of `Y`.
 #'
-#' @param x1,x2 Matrices with three columns (x, y, z), or vectors of length 3
-#'   for a single point. The points can have any nonzero radius.
+#' @param X,Y Matrices with columns x, y, z.
 #'
-#' @return A matrix of pair-wise great circle distances.
+#' @return A matrix with one row per row of `X` and one column per row of `Y`.
 #'
 #' @export
-great_circle_distance = function(x1, x2) {
-    if (is.vector(x1)) x1 = matrix(x1, nrow = 1)
-    if (is.vector(x2)) x2 = matrix(x2, nrow = 1)
-
-    if (ncol(x1) != 3 || ncol(x2) != 3) {
-        stop("Both x1 and x2 must be matrices with three columns (x, y, z).")
-    }
-
-    angle_matrix(x1, x2)
-}
-
-# Angles between the rows of X and the rows of Y (both with 3 columns).
-angle_matrix = function(X, Y) {
+great_circle_distance = function(X, Y) {
     dots = X %*% t(Y)
     # Components of the cross products, computed directly so small angles stay accurate
     c1 = outer(X[, 2], Y[, 3]) - outer(X[, 3], Y[, 2])
